@@ -56,14 +56,14 @@ only enables HTTP requests in the widget. The demo footer and development
 For free-only OpenRouter chat, use:
 
 ```dotenv
-OPENAI_CHAT_MODEL=google/gemma-4-31b-it:free
+OPENAI_CHAT_MODEL=nvidia/nemotron-3.5-super-vl:free
 CHAT_BASE_URL=https://openrouter.ai/api/v1
 CHAT_JSON_MODE=true
 CHAT_FREE_ONLY=true
-CHAT_FALLBACK_MODELS=google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-super-120b-a12b:free
+CHAT_FALLBACK_MODELS=google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free
 ```
 
-Supply your existing `CHAT_API_KEY`. OpenRouter tries Gemma first and then the
+Supply your existing `CHAT_API_KEY`. OpenRouter tries the main model first and then the
 listed free chat models on provider errors. The backend rejects paid model IDs in free-only
 mode and sends a zero provider price ceiling. Logs identify the model that served
 each response. Use explicit chat models rather than the random free router, which
@@ -81,6 +81,10 @@ text. It is off unless the variable is set; it needs `CHAT_BASE_URL` (a separate
 show `via=openai-direct` when it served a reply. As an alternative you can put a paid OpenRouter ID in
 `CHAT_FALLBACK_MODELS` with `CHAT_FREE_ONLY=false` (billed to OpenRouter; add `CHAT_REASONING_EFFORT=minimal`
 for reasoning models).
+To use Claude as the paid last resort instead, set `CHAT_PAID_FALLBACK_MODEL=claude-haiku-5-5` and
+`ANTHROPIC_API_KEY`. The free chain is then tried once (no retries, so both attempts fit the widget's 45s
+timeout), and Claude answers if that fails or comes back empty. A bad request (400/422) is still not retried.
+Logs show `via=anthropic-direct` when it served a reply. If Claude also fails, visitors get the usual busy/support text.
 Embeddings continue to use the existing OpenAI key/index and are billed separately.
 Apply `.env` changes with the `api-real` command above; use the demo on port 8001.
 
